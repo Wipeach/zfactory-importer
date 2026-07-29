@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# 运行时产生的本地状态(含个人使用痕迹,绝不上传)
+start.log
+*.log
+
+# 本地虚拟环境
+venv/
+.venv/
+
+# IDE / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

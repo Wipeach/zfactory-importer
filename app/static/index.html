@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Z-Factory 流程导入器</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Z-Factory 流程导入器 <span class="sub">社区版外部流程 · 可回滚</span></div>
+    <div class="status-row" id="env"></div>
+  </header>
+
+  <main>
+    <!-- 1 source -->
+    <section class="card">
+      <h2><span class="num">1</span>选择源</h2>
+      <div class="row">
+        <input id="source" type="text" placeholder="粘贴 文件夹路径 或 .zip 路径(不要选 .sz 加密包)" />
+        <button id="btn-inspect" class="primary">分析</button>
+      </div>
+      <div id="inspect-out" class="out"></div>
+    </section>
+
+    <!-- 2 user -->
+    <section class="card">
+      <h2><span class="num">2</span>选择目标账号</h2>
+      <div class="toolbar">
+        <span class="count" id="user-count">加载中...</span>
+        <button id="btn-users">刷新账号</button>
+      </div>
+      <div id="user-list" class="user-list"></div>
+      <div id="user-info" class="hint"></div>
+    </section>
+
+    <!-- 3 versions -->
+    <section class="card">
+      <h2><span class="num">3</span>版本 <span style="font-weight:400;color:var(--muted);font-size:12px">默认从文件读取,改了即降版本</span></h2>
+      <div class="row" style="margin-bottom:6px">
+        <label for="curver" style="font-size:13px;color:var(--muted)">当前版本</label>
+        <input id="curver" type="text" style="flex:0 0 200px" placeholder="如 7.3.6.0(留空=自动检测)" />
+        <button id="btn-autofit" class="primary">一键适配当前版本</button>
+      </div>
+      <div id="autofit-note" class="hint"></div>
+      <div id="versions" class="versions"></div>
+    </section>
+
+    <!-- 4 preview + import -->
+    <section class="card">
+      <h2><span class="num">4</span>预览并导入</h2>
+      <div class="row">
+        <button id="btn-preview">预览(不写入)</button>
+        <button id="btn-import" class="primary">确认导入</button>
+      </div>
+      <div id="plan-out" class="out"></div>
+    </section>
+
+    <!-- 5 history -->
+    <section class="card">
+      <h2><span class="num">5</span>导入历史 <span style="font-weight:400;color:var(--muted);font-size:12px">可一键回滚</span></h2>
+      <div class="hint">存放位置:<span id="ledger-path">...</span></div>
+      <div class="row" style="margin-top:8px">
+        <button id="btn-history">刷新历史</button>
+      </div>
+      <div id="history-out" class="out"></div>
+    </section>
+
+    <!-- 6 backups -->
+    <section class="card warn">
+      <h2><span class="num" style="background:var(--warn)">6</span>数据库全量备份 <span style="font-weight:400;color:var(--muted);font-size:12px">终极回滚</span></h2>
+      <div class="hint">存放位置:<span id="backups-path">...</span></div>
+      <p class="hint" style="margin-top:8px">每次导入都会自动备份 sqlite.db。一键回滚不够用时,可在此整体还原(需先关闭 Z-Factory)。</p>
+      <button id="btn-backups">列出备份</button>
+      <div id="backups-out" class="out"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
