@@ -44,7 +44,14 @@ def current_login_status(env) -> dict:
     return {"available": True, "reason": ""}
 
 
-def current_user_id(env) -> Optional[str]:
+def current_user_account(env) -> Optional[dict]:
+    """Return the logged-in designer account via loopback RPC.
+
+    Returns {"userId": ..., "userName": ...} (userName may be ""), or None if
+    the designer is off / the dependency is missing / no user is logged in.
+    userName comes straight from the running designer, so it is more
+    authoritative than a stale creatorName in the local DB.
+    """
     port = _read_port(env.run_config_path)
     if not port:
         return None
@@ -86,7 +93,12 @@ def current_user_id(env) -> Optional[str]:
             if frame.get("packetType") == "callResult" and body.get("callId") == call_id:
                 result = body.get("result") or {}
                 data = result.get("data", result) if isinstance(result, dict) else {}
-                return str(data.get("userId")) if data.get("userId") else None
+                if data.get("userId"):
+                    return {
+                        "userId": str(data.get("userId")),
+                        "userName": str(data.get("userName") or ""),
+                    }
+                return None
         return None
     except Exception:
         return None
@@ -95,3 +107,9 @@ def current_user_id(env) -> Optional[str]:
             ws.close()
         except Exception:
             pass
+
+
+def current_user_id(env) -> Optional[str]:
+    """Backward-compatible shim: just the userId of the logged-in account."""
+    acc = current_user_account(env)
+    return acc["userId"] if acc else None

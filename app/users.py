@@ -100,16 +100,23 @@ def list_users(env: ZFEnv) -> list[UserInfo]:
 
 
 def mark_current(env: ZFEnv, users: list[UserInfo]) -> None:
-    """If the designer is running, query its RPC for the current userId."""
+    """If the designer is running, query its RPC for the current account."""
     try:
-        from .zf_rpc import current_user_id  # local import; optional dep on websocket-client
-        uid = current_user_id(env)
+        from .zf_rpc import current_user_account  # local import; optional dep on websocket-client
+        acc = current_user_account(env)
     except Exception:
         return
-    if not uid:
+    if not acc:
         return
+    uid = acc.get("userId")
+    uname = acc.get("userName") or ""
     for u in users:
-        u.is_current = (u.user_id == uid)
+        if u.user_id == uid:
+            u.is_current = True
+            # RPC userName is live and authoritative; prefer it over a stale
+            # creatorName, and it backstops accounts whose DB name is empty.
+            if uname:
+                u.name = uname
 
 
 def designer_running() -> bool:
