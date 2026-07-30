@@ -22,6 +22,28 @@ def _read_port(run_config: Path) -> Optional[int]:
     return data.get("nodeBizPort") or node.get("nodeBizPort")
 
 
+def current_login_status(env) -> dict:
+    """Cheap, read-only check of whether current-login detection can work.
+
+    Does NOT open a connection (that is left to current_user_id). Used so the
+    UI can explain why no account is highlighted, instead of failing silently.
+    """
+    try:
+        import websocket  # type: ignore  # noqa: F401
+    except Exception:
+        return {
+            "available": False,
+            "reason": "未安装 websocket-client(重启 start.bat 会自动安装)",
+        }
+    port = _read_port(env.run_config_path)
+    if not port:
+        return {
+            "available": False,
+            "reason": "未读到设计器 RPC 端口(设计器可能未启动)",
+        }
+    return {"available": True, "reason": ""}
+
+
 def current_user_id(env) -> Optional[str]:
     port = _read_port(env.run_config_path)
     if not port:

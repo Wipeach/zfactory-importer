@@ -25,6 +25,7 @@ from .ledger import list_entries
 from .models import ImportRequest, InspectRequest, RestoreRequest, RollbackRequest
 from .users import designer_running, list_users, mark_current
 from .version import detect_current_version
+from .zf_rpc import current_login_status
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -59,6 +60,7 @@ def create_app() -> FastAPI:
             "designer_running": designer_running(),
             "ledger_path": str(env.ledger_path),
             "backups_dir": str(env.backups_dir),
+            "current_login": current_login_status(env),
         }
 
     @app.get("/api/users")

@@ -37,7 +37,7 @@ echo [1/4] Python: %PY%
 %PY% --version
 
 REM ---- 2) check deps ----
-%PY% -c "import fastapi,uvicorn,pydantic" >nul 2>&1
+%PY% -c "import fastapi,uvicorn,pydantic,websocket" >nul 2>&1
 if errorlevel 1 (
   echo [2/4] deps missing, installing requirements.txt ...
   %PY% -m pip install -r requirements.txt

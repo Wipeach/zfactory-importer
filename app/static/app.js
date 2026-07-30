@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 let lastInspection = null;
 let users = [];
 let selectedUserId = "";
+let currentLogin = { available: true, reason: "" };
 
 const toast = (msg) => {
   const t = $("toast");
@@ -39,6 +40,8 @@ async function loadEnv() {
       found + run;
     if (e.ledger_path) $("ledger-path").textContent = e.ledger_path;
     if (e.backups_dir) $("backups-path").textContent = e.backups_dir;
+    if (e.current_login) currentLogin = e.current_login;
+    renderUsers();
   } catch (err) {
     $("env").innerHTML = '<span class="pill bad">' + esc(err.message) + "</span>";
   }
@@ -59,6 +62,14 @@ async function loadUsers() {
 
 function renderUsers() {
   $("user-count").textContent = "共 " + users.length + " 个账号";
+  // explain why no account is highlighted as "current login"
+  if (currentLogin && !currentLogin.available) {
+    $("user-info").innerHTML =
+      '<span class="warn-line">当前登录检测不可用:' + esc(currentLogin.reason) +
+      "。可手动选择账号,导入/回滚不受影响。</span>";
+  } else {
+    $("user-info").textContent = "";
+  }
   if (!users.length) {
     $("user-list").innerHTML = '<div class="hint">未发现 userId</div>';
     return;
@@ -192,11 +203,28 @@ async function autoFitVersion() {
     " · runtimeVersion=" + esc(v.runtimeVersion) + " · patch=" + esc(v.supportPatch);
 }
 
-async function prefillCurrentVersion() {
+async function refreshCurrentVersion() {
+  const note = $("autofit-note");
+  note.textContent = "正在检测当前版本...";
+  let v;
   try {
-    const v = await api("/api/current-version");
-    if (v.detected && v.runtimeVersion) $("curver").value = v.runtimeVersion;
-  } catch (_) { /* ignore; user can type it */ }
+    v = await api("/api/current-version");
+  } catch (err) {
+    note.innerHTML = '<span class="err-line">' + esc(err.message) + "</span>";
+    return;
+  }
+  if (!v.detected) {
+    $("curver").value = "";
+    note.innerHTML =
+      '<span class="err-line">未检测到本机版本,请在左侧输入框填写,如 7.3.6.0。</span>';
+    return;
+  }
+  $("curver").value = v.runtimeVersion;
+  let html =
+    '<span class="badge current">当前版本 ' + esc(v.runtimeVersion) + "</span> " +
+    esc(v.source || "");
+  if (v.warning) html += '<div class="warn-line">⚠ ' + esc(v.warning) + "</div>";
+  note.innerHTML = html;
 }
 
 function importBody() {
@@ -312,6 +340,7 @@ window.restore = restore;
 // ---- wire up ----
 $("btn-inspect").onclick = inspect;
 $("btn-users").onclick = loadUsers;
+$("btn-refresh-ver").onclick = refreshCurrentVersion;
 $("btn-autofit").onclick = autoFitVersion;
 $("btn-preview").onclick = preview;
 $("btn-import").onclick = doImport;
@@ -320,4 +349,4 @@ $("btn-backups").onclick = loadBackups;
 loadEnv();
 loadUsers();
 loadHistory();
-prefillCurrentVersion();
+refreshCurrentVersion();
